@@ -54,6 +54,9 @@ select{flex:1;min-width:180px;border:1px solid #d8c9ad;border-radius:10px;paddin
 .foot strong{color:#f1d18e;font-weight:normal}
 .corner{position:absolute;left:18px;top:12px;color:#b99858;opacity:.65;font-size:19px}
 @media(max-width:560px){.page{padding-top:18px}.entry{flex-direction:column}.entry button{width:100%}.actions>*{flex:1}.panel{padding:22px 17px}.subtitle{font-size:15px}}
+.name-list li.done{background:#dcebd8;border-color:#a9c9a5;color:#24452f}
+.warn{font:13px/1.5 Arial,sans-serif;color:#8d2934;background:#f6e6dc;border:1px solid #e6c7b6;border-radius:10px;padding:10px 12px;margin:18px 0 0}
+.link-label{margin-top:16px}
 </style>
 </head>
 <body>
@@ -66,36 +69,51 @@ select{flex:1;min-width:180px;border:1px solid #d8c9ad;border-radius:10px;paddin
 </header>
 <section class="panel">
   <div class="corner">✧</div>
-  <h2>Η δική μας χριστουγεννιάτικη κλήρωση</h2>
-  <p class="intro setup-only">Προσθέστε τα ονόματα της ομάδας και αφήστε τη μαγεία των Χριστουγέννων να αναλάβει! Κάθε άτομο θα κληρωθεί με ένα διαφορετικό άτομο — κανείς δεν θα τραβήξει τον εαυτό του.</p>
-  <label for="nameInput" class="setup-only">Ονόματα συναδέλφων</label>
-  <div class="entry setup-only">
-    <input id="nameInput" type="text" placeholder="Γράψε ένα όνομα..." autocomplete="off">
-    <button class="add" id="addBtn">＋ Προσθήκη</button>
-  </div>
-  <ul class="name-list setup-only" id="nameList"></ul>
-  <div class="status" id="status">Δεν έχουν προστεθεί ακόμη ονόματα.</div>
-  <div class="actions setup-only">
-    <button class="primary" id="drawBtn">🎁  Κάνε την κλήρωση</button>
-    <button class="secondary" id="resetBtn">Καθαρισμός</button>
-  </div>
-  <hr class="setup-only">
-  <section class="result-area" id="resultArea">
-    <div id="shareBox">
-      <h2>Στείλε τον σύνδεσμο στην παρέα</h2>
-      <p class="intro">Η κλήρωση είναι αποθηκευμένη μέσα σε αυτόν τον σύνδεσμο. Στείλ' τον στην ομάδα: όποιος τον ανοίξει, από οποιονδήποτε υπολογιστή ή κινητό, θα βλέπει την ίδια κλήρωση. Κράτα κι εσύ ένα αντίγραφο!</p>
-      <div class="entry">
-        <input id="shareLink" type="text" readonly aria-label="Σύνδεσμος κλήρωσης">
-        <button class="add" id="copyBtn" type="button">📋 Αντιγραφή συνδέσμου</button>
+
+  <!-- Organizer view: add names, draw, create one personal link per person -->
+  <div id="organizer">
+    <h2>Η δική μας χριστουγεννιάτικη κλήρωση</h2>
+    <p class="intro">Πρόσθεσε τα ονόματα της ομάδας και κάνε την κλήρωση. Μετά θα φτιάξεις έναν προσωπικό σύνδεσμο για κάθε άτομο — ο καθένας θα βλέπει μόνο το δικό του ταίρι, και κανείς άλλος (ούτε εσύ).</p>
+    <label for="nameInput">Ονόματα</label>
+    <div class="entry">
+      <input id="nameInput" type="text" placeholder="Γράψε ένα όνομα..." autocomplete="off">
+      <button class="add" id="addBtn" type="button">＋ Προσθήκη</button>
+    </div>
+    <ul class="name-list" id="nameList"></ul>
+    <div class="status" id="status">Δεν έχουν προστεθεί ακόμη ονόματα.</div>
+    <div class="actions">
+      <button class="primary" id="drawBtn" type="button">🎁  Κάνε την κλήρωση</button>
+      <button class="secondary" id="resetBtn" type="button">Καθαρισμός</button>
+    </div>
+
+    <section class="result-area" id="linksArea">
+      <hr>
+      <h2>Προσωπικοί σύνδεσμοι</h2>
+      <p class="intro">Επίλεξε ένα όνομα, πάτα «Δημιουργία συνδέσμου» και στείλε τον σύνδεσμο <strong>μόνο σε αυτό το άτομο</strong>. Κάνε το ίδιο για κάθε όνομα. Κάθε σύνδεσμος κρύβει μόνο ένα ταίρι.</p>
+      <div class="reveal-controls">
+        <select id="linkSelect" aria-label="Όνομα για σύνδεσμο"></select>
+        <button class="primary" id="makeLinkBtn" type="button">🔗 Δημιουργία συνδέσμου</button>
+      </div>
+      <div id="linkBox" hidden>
+        <label for="personalLink" class="link-label" id="linkLabel"></label>
+        <div class="entry">
+          <input id="personalLink" type="text" readonly>
+          <button class="add" id="copyBtn" type="button">📋 Αντιγραφή</button>
+        </div>
       </div>
       <p class="share-note" id="shareNote"></p>
-      <hr>
-    </div>
-    <h2>Οι μυστικές μας αντιστοιχίσεις</h2>
-    <p class="intro">Επίλεξε το όνομά σου και πάτησε «Αποκάλυψη» για να δεις σε ποιον θα κάνεις δώρο. Φρόντισε να μη βλέπουν οι υπόλοιποι την οθόνη!</p>
-    <div class="reveal-controls">
-      <select id="personSelect"><option value="">Επίλεξε το όνομά σου</option></select>
-      <button class="primary" id="revealBtn">Αποκάλυψη ✨</button>
+      <label class="link-label">Σύνδεσμοι που έχεις φτιάξει</label>
+      <ul class="name-list" id="progressList"></ul>
+      <p class="warn">⚠️ Μην κλείσεις και μην ανανεώσεις αυτή τη σελίδα πριν στείλεις όλους τους συνδέσμους — η κλήρωση υπάρχει μόνο εδώ και θα χαθεί.</p>
+    </section>
+  </div>
+
+  <!-- Friend view: opened from a personal link, shows only that person's match -->
+  <div id="friend" hidden>
+    <h2 id="greeting"></h2>
+    <p class="intro" id="friendIntro">Πάτα «Αποκάλυψη» για να δεις σε ποιον θα κάνεις δώρο. Φρόντισε να μη βλέπει κανείς άλλος την οθόνη!</p>
+    <div class="actions" id="friendActions">
+      <button class="primary" id="revealBtn" type="button">Αποκάλυψη ✨</button>
     </div>
     <div class="result-card" id="resultCard" aria-live="polite">
       <div class="small">Το Secret Santa σου είναι...</div>
@@ -103,74 +121,25 @@ select{flex:1;min-width:180px;border:1px solid #d8c9ad;border-radius:10px;paddin
       <p>Κράτησέ το μυστικό και ετοίμασε την πιο όμορφη έκπληξη!</p>
       <button type="button" class="hide-btn" id="hideBtn" hidden>Απόκρυψη 🙈</button>
     </div>
-  </section>
+  </div>
 </section>
 <p class="foot">Made with <strong>♥</strong> and a little Christmas magic · Secret Santa 2026</p>
 </main>
 <script>
+// Everything lives inside this function so the draw is not a global variable
+// that could be read by typing its name in the browser console.
+(()=>{
+const $=id=>document.getElementById(id);
 const names=[];
 let assignments={};
-const $=id=>document.getElementById(id);
-function render(){
-  $('nameList').innerHTML='';
-  names.forEach((name,i)=>{
-    const li=document.createElement('li'); li.append(document.createTextNode(name));
-    const b=document.createElement('button'); b.type='button'; b.textContent='×'; b.title='Αφαίρεση'; b.onclick=()=>{names.splice(i,1);assignments={};$('resultArea').classList.remove('visible');render();};
-    li.append(b);$('nameList').append(li);
-  });
-  $('status').textContent=names.length?`Έχουν προστεθεί ${names.length} ${names.length===1?'όνομα':'ονόματα'}.`:'Δεν έχουν προστεθεί ακόμη ονόματα.';
-}
-function addName(){
-  const v=$('nameInput').value.trim().replace(/\s+/g,' ');
-  if(!v)return;
-  if(names.some(n=>n.toLocaleLowerCase('el')===v.toLocaleLowerCase('el'))){$('status').textContent='Αυτό το όνομα υπάρχει ήδη στη λίστα.';return;}
-  names.push(v);$('nameInput').value='';assignments={};$('resultArea').classList.remove('visible');render();$('nameInput').focus();
-}
-$('addBtn').onclick=addName;
-$('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')addName();});
-$('resetBtn').onclick=()=>{names.length=0;assignments={};$('resultArea').classList.remove('visible');$('personSelect').innerHTML='<option value="">Επίλεξε το όνομά σου</option>';$('recipient').textContent='🎄';$('hideBtn').hidden=true;render();};
-$('drawBtn').onclick=()=>{
-  if(names.length<2){$('status').textContent='Χρειάζονται τουλάχιστον 2 ονόματα για την κλήρωση.';return;}
-  // Uniform random derangement: generate a uniformly random permutation
-  // and reject it if anyone is assigned to themselves. This makes every
-  // valid no-self-match assignment equally likely, regardless of input order.
-  // crypto.getRandomValues supplies browser-grade random values; rejection
-  // sampling avoids modulo bias when choosing each Fisher-Yates index.
-  function secureRandomInt(max){
-    const range = 0x100000000;
-    const limit = range - (range % max);
-    const buf = new Uint32Array(1);
-    let value;
-    do { crypto.getRandomValues(buf); value = buf[0]; } while (value >= limit);
-    return value % max;
-  }
-  let shuffled;
-  do {
-    shuffled=[...names];
-    for(let i=shuffled.length-1;i>0;i--){
-      const j=secureRandomInt(i+1);
-      [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
-    }
-  } while(shuffled.some((n,i)=>n===names[i]));
-  assignments={};names.forEach((n,i)=>assignments[n]=shuffled[i]);
-  fillSelect(names);
-  $('recipient').textContent='🎄';$('hideBtn').hidden=true;$('resultArea').classList.add('visible');
-  $('shareLink').value=location.href.split('#')[0]+'#'+encodeDraw(names,assignments);
-  $('shareNote').textContent=location.protocol==='file:'
-    ?'⚠️ Η σελίδα είναι ανοιχτή από τον υπολογιστή σου, οπότε αυτός ο σύνδεσμος θα δουλέψει μόνο εδώ. Ανέβασέ την στο GitHub Pages και κάνε την κλήρωση από εκεί, για να πάρεις σύνδεσμο που ανοίγει σε όλους.'
-    :'';
-  $('status').textContent='Η κλήρωση ολοκληρώθηκε! Αντέγραψε τον σύνδεσμο παρακάτω και στείλ\' τον στην παρέα.';
-};
-function fillSelect(list){
-  $('personSelect').innerHTML='<option value="">Επίλεξε το όνομά σου</option>';
-  list.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;$('personSelect').append(o);});
-}
+let drawn=false;
+const linked=new Set();
 
-// ---- Saving the draw inside the link (the part after #) ----
-// The draw is stored as {v, n: names, p: index of each person's recipient},
-// turned into UTF-8 bytes (so Greek names work), scrambled with a fixed key
-// so it can't be read at a glance, and written in URL-safe base64.
-// This hides the matches from casual looks; it is not real encryption.
+// ---- Personal link format (the part after #) ----
+// Each link holds only {v:2, g: giver, r: recipient}: one person's match, nothing else.
+// It is turned into UTF-8 bytes (so Greek names work), scrambled with a fixed key so it
+// can't be read at a glance, and written as URL-safe base64. Not real encryption, but a
+// link only ever contains its owner's own match, so there is nothing else in it to find.
 const LINK_KEY=new TextEncoder().encode('SecretSanta2026✨');
 const scramble=bytes=>bytes.map((b,i)=>b^LINK_KEY[i%LINK_KEY.length]);
 function toBase64Url(bytes){
@@ -182,68 +151,128 @@ function fromBase64Url(str){
   while(str.length%4)str+='=';
   return Uint8Array.from(atob(str),c=>c.charCodeAt(0));
 }
-function encodeDraw(list,map){
-  const data={v:1,n:list,p:list.map(n=>list.indexOf(map[n]))};
-  return toBase64Url(scramble(new TextEncoder().encode(JSON.stringify(data))));
+function encodeLink(giver,recipient){
+  return toBase64Url(scramble(new TextEncoder().encode(JSON.stringify({v:2,g:giver,r:recipient}))));
 }
-// Returns {names, assignments}, or null if the code is broken or not a valid draw.
-function decodeDraw(code){
+// Returns {g, r}, or null if the code is broken.
+function decodeLink(code){
   try{
     const d=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(scramble(fromBase64Url(code))));
-    const n=d&&d.n, p=d&&d.p;
-    const valid=d.v===1&&Array.isArray(n)&&Array.isArray(p)&&n.length>=2&&p.length===n.length
-      &&n.every(x=>typeof x==='string'&&x.trim())&&new Set(n).size===n.length
-      &&p.every((j,i)=>Number.isInteger(j)&&j>=0&&j<n.length&&j!==i)&&new Set(p).size===p.length;
-    if(!valid)return null;
-    const map={};n.forEach((name,i)=>map[name]=n[p[i]]);
-    return {names:n,assignments:map};
+    const ok=d&&d.v===2&&typeof d.g==='string'&&typeof d.r==='string'&&d.g.trim()&&d.r.trim()&&d.g!==d.r;
+    return ok?{g:d.g,r:d.r}:null;
   }catch(e){return null;}
 }
+
+// ---- Organizer ----
+function render(){
+  $('nameList').innerHTML='';
+  names.forEach((name,i)=>{
+    const li=document.createElement('li'); li.append(document.createTextNode(name));
+    const b=document.createElement('button'); b.type='button'; b.textContent='×'; b.title='Αφαίρεση';
+    b.onclick=()=>{if(!confirmDiscard())return;names.splice(i,1);render();};
+    li.append(b);$('nameList').append(li);
+  });
+  $('status').textContent=names.length?`Έχουν προστεθεί ${names.length} ${names.length===1?'όνομα':'ονόματα'}.`:'Δεν έχουν προστεθεί ακόμη ονόματα.';
+}
+function renderProgress(){
+  $('progressList').innerHTML='';
+  names.forEach(n=>{
+    const li=document.createElement('li');
+    li.textContent=(linked.has(n)?'✅ ':'⏳ ')+n;
+    if(linked.has(n))li.className='done';
+    $('progressList').append(li);
+  });
+}
+function clearDraw(){
+  assignments={};drawn=false;linked.clear();
+  $('linksArea').classList.remove('visible');$('linkBox').hidden=true;$('personalLink').value='';
+}
+// Changing the names after the draw would make links already sent wrong, so ask first.
+function confirmDiscard(){
+  if(!drawn)return true;
+  if(!confirm('Η κλήρωση έχει ήδη γίνει. Αν συνεχίσεις, θα χαθεί και οι σύνδεσμοι που έχεις ήδη στείλει δεν θα ισχύουν πια. Συνέχεια;'))return false;
+  clearDraw();return true;
+}
+function addName(){
+  const v=$('nameInput').value.trim().replace(/\s+/g,' ');
+  if(!v)return;
+  if(names.some(n=>n.toLocaleLowerCase('el')===v.toLocaleLowerCase('el'))){$('status').textContent='Αυτό το όνομα υπάρχει ήδη στη λίστα.';return;}
+  if(!confirmDiscard())return;
+  names.push(v);$('nameInput').value='';render();$('nameInput').focus();
+}
+$('addBtn').onclick=addName;
+$('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')addName();});
+$('resetBtn').onclick=()=>{if(!confirmDiscard())return;names.length=0;render();};
+
+function secureRandomInt(max){
+  // crypto.getRandomValues with rejection sampling: no modulo bias.
+  const range=0x100000000, limit=range-(range%max), buf=new Uint32Array(1);
+  let value;
+  do{crypto.getRandomValues(buf);value=buf[0];}while(value>=limit);
+  return value%max;
+}
+$('drawBtn').onclick=()=>{
+  if(names.length<2){$('status').textContent='Χρειάζονται τουλάχιστον 2 ονόματα για την κλήρωση.';return;}
+  if(drawn&&!confirm('Θα γίνει νέα κλήρωση. Οι σύνδεσμοι που έχεις ήδη στείλει δεν θα ισχύουν πια. Συνέχεια;'))return;
+  // Uniform random derangement: shuffle, and reshuffle if anyone got themselves.
+  let shuffled;
+  do{
+    shuffled=[...names];
+    for(let i=shuffled.length-1;i>0;i--){const j=secureRandomInt(i+1);[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+  }while(shuffled.some((n,i)=>n===names[i]));
+  assignments={};names.forEach((n,i)=>assignments[n]=shuffled[i]);
+  drawn=true;linked.clear();
+  $('linkSelect').innerHTML='<option value="">Επίλεξε όνομα</option>';
+  names.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;$('linkSelect').append(o);});
+  $('linkBox').hidden=true;$('personalLink').value='';
+  renderProgress();
+  $('linksArea').classList.add('visible');
+  $('shareNote').textContent=location.protocol==='file:'
+    ?'⚠️ Η σελίδα είναι ανοιχτή από τον υπολογιστή σου, οπότε οι σύνδεσμοι θα δουλέψουν μόνο εδώ. Άνοιξέ την από το GitHub Pages για να πάρεις συνδέσμους που ανοίγουν σε όλους.'
+    :'';
+  $('status').textContent='Η κλήρωση ολοκληρώθηκε! Τώρα φτιάξε έναν σύνδεσμο για κάθε άτομο.';
+};
+$('makeLinkBtn').onclick=()=>{
+  const n=$('linkSelect').value;
+  if(!n||!assignments[n]){$('status').textContent='Επίλεξε πρώτα ένα όνομα.';return;}
+  $('personalLink').value=location.href.split('#')[0]+'#'+encodeLink(n,assignments[n]);
+  $('linkLabel').textContent=`Σύνδεσμος για: ${n} — στείλ' τον μόνο σε αυτό το άτομο`;
+  $('linkBox').hidden=false;
+  $('copyBtn').textContent='📋 Αντιγραφή';
+  linked.add(n);renderProgress();
+  $('status').textContent=linked.size===names.length
+    ?'🎉 Έφτιαξες συνδέσμους για όλους! Στείλε τον καθένα στο σωστό άτομο.'
+    :`Σύνδεσμοι: ${linked.size} από ${names.length}.`;
+};
 $('copyBtn').onclick=async()=>{
-  const link=$('shareLink').value;
+  const link=$('personalLink').value;
   let ok=false;
   try{await navigator.clipboard.writeText(link);ok=true;}
-  catch(e){$('shareLink').select();try{ok=document.execCommand('copy');}catch(e2){}}
-  $('copyBtn').textContent=ok?'✅ Αντιγράφηκε!':'Επίλεξε και αντέγραψε τον σύνδεσμο';
-  setTimeout(()=>{$('copyBtn').textContent='📋 Αντιγραφή συνδέσμου';},2500);
+  catch(e){$('personalLink').select();try{ok=document.execCommand('copy');}catch(e2){}}
+  $('copyBtn').textContent=ok?'✅ Αντιγράφηκε!':'Επίλεξε και αντέγραψε';
 };
-$('revealBtn').onclick=()=>{
-  const n=$('personSelect').value;
-  if(!n||!assignments[n]){$('status').textContent='Επίλεξε πρώτα το όνομά σου.';return;}
-  $('recipient').textContent=assignments[n];
-  $('hideBtn').hidden=false;
-};
-// Hide the revealed name and reset the selection so the next friend sees nothing.
-function hideResult(){
-  $('recipient').textContent='🎄';
-  $('hideBtn').hidden=true;
-}
-$('hideBtn').onclick=()=>{
-  hideResult();
-  $('personSelect').value='';
-  $('status').textContent='Το όνομα κρύφτηκε. Σειρά του επόμενου! 🎅';
-};
-// Picking a different name also hides any result still on screen.
-$('personSelect').addEventListener('change',hideResult);
+// Warn before closing/refreshing the organizer page, since the draw would be lost.
+window.addEventListener('beforeunload',e=>{if(drawn){e.preventDefault();e.returnValue='';}});
 
-// ---- Friend mode: the page was opened from a shared link ----
+// ---- Friend: page opened from a personal link ----
 function startFriendMode(code){
-  document.querySelectorAll('.setup-only').forEach(el=>el.hidden=true);
-  $('shareBox').hidden=true;
-  const draw=decodeDraw(code);
-  if(!draw){
-    $('status').textContent='⚠️ Ο σύνδεσμος δεν είναι έγκυρος. Ζήτα από τον διοργανωτή να σου τον ξαναστείλει ολόκληρο.';
+  $('organizer').hidden=true;$('friend').hidden=false;
+  const d=decodeLink(code);
+  if(!d){
+    $('greeting').textContent='⚠️ Ο σύνδεσμος δεν είναι έγκυρος';
+    $('friendIntro').textContent='Ζήτα από τον διοργανωτή να σου τον ξαναστείλει ολόκληρο.';
+    $('friendActions').hidden=true;$('resultCard').hidden=true;
     return;
   }
-  assignments=draw.assignments;
-  fillSelect(draw.names);
-  $('resultArea').classList.add('visible');
-  $('status').textContent='🎁 Η κλήρωση έχει ήδη γίνει! Επίλεξε το όνομά σου παρακάτω.';
+  $('greeting').textContent=`Γεια σου, ${d.g}! 🎅`;
+  $('revealBtn').onclick=()=>{$('recipient').textContent=d.r;$('hideBtn').hidden=false;};
+  $('hideBtn').onclick=()=>{$('recipient').textContent='🎄';$('hideBtn').hidden=true;};
 }
 // Opening a different link in the same tab only changes the #, so reload to read it.
 window.addEventListener('hashchange',()=>location.reload());
-const sharedCode=location.hash.slice(1);
-if(sharedCode)startFriendMode(sharedCode);else render();
+const code=location.hash.slice(1);
+if(code)startFriendMode(code);else render();
+})();
 </script>
 </body>
 </html>
